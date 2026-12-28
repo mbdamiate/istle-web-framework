@@ -1,0 +1,41 @@
+# Tests the package with a published Istle, the lowest version that project.ist asks for.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ISTLE_VERSION: 0.1.0
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, runner: ubuntu-latest }
+          - { name: macos-x86_64, runner: macos-15-intel }
+    steps:
+      - uses: actions/checkout@v7
+      - if: runner.os == 'macOS'
+        run: brew list openssl@3 >/dev/null 2>&1 || brew install openssl@3
+      - name: Install Istle
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/install.sh" \
+            "https://github.com/mbdamiate/istle/releases/download/v$ISTLE_VERSION/install.sh"
+          sh "$RUNNER_TEMP/install.sh"
+          echo "$HOME/.local/bin" >>"$GITHUB_PATH"
+      - run: istle doctor
+      - run: istle test
+      - run: istle check
+      - run: istle lint
+      - run: istle format --check *.ist
