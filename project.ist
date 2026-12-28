@@ -1,1 +1,1 @@
-(table :name "web-framework" :modules ["html" "cookies"])
+(table :name "web-framework" :istle "0.1.0" :modules ["html" "cookies"])
