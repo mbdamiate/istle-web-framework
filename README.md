@@ -1,6 +1,6 @@
 # Istle Web Framework
 
-Three modules written in Istle for services and pages over the `http` library: routes, HTML that is safe by default, and cookies. They are a package, `packages/web-framework/` in the repository of Istle, and the `project.ist` of a program says where it is (*Istle Reference*, Projects and packages). ADR-081 in *Istle ADRs* explains their choices, and *Istle Reference* describes the requests and the responses, which are those of `http`.
+Three modules written in Istle for services and pages over the `http` library: routes, HTML that is safe by default, and cookies. They are a package: the `project.ist` of a program says which version it uses, and `istle packages fetch` gets it ([*Istle Reference*](https://github.com/mbdamiate/istle/blob/main/docs/reference.md), Projects and packages). ADR-081 in [*Istle ADRs*](https://github.com/mbdamiate/istle/blob/main/docs/adrs.md) explains their choices, and [*Istle Reference*](https://github.com/mbdamiate/istle/blob/main/docs/reference.md) describes the requests and the responses, which are those of `http`.
 
 | Module | Names |
 | --- | --- |
@@ -10,7 +10,8 @@ Three modules written in Istle for services and pages over the `http` library: r
 
 ```lisp
 (table :name "guest-book"
-       :packages (table "web-framework" (table :directory "../istle/packages/web-framework")))
+       :packages (table "web-framework" (table :repository "https://github.com/mbdamiate/istle-web-framework"
+                                               :version "0.1.0")))
 ```
 
 This guest book has a page with a form, remembers who signed it, and has a page for each guest. A client asks it in the same program:
@@ -325,3 +326,11 @@ nil
 - `(without-cookie response name options)` makes the browser forget a cookie. It needs the same `:path` and `:domain` as when it was written.
 - Given an error in place of a response, both functions give it back, so `(with-cookie (page ...) ...)` needs no `try`.
 - A value that is not a string gives an error of the kind `:invalid-cookie`, and one that is too large for browsers, with more than 4,096 bytes once written, `:cookie-too-large`. A name or an option that is not valid is a fault.
+
+## Tests
+
+```sh
+istle test
+```
+
+The CI of [Istle](https://github.com/mbdamiate/istle) also runs these tests, and the examples of this document, with the version of the language under development. The numbers of ADRs in the comments of the code are those of [*Istle ADRs*](https://github.com/mbdamiate/istle/blob/main/docs/adrs.md).
